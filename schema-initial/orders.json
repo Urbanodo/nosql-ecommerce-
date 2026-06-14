@@ -1,0 +1,58 @@
+{
+  "collection": "orders",
+  "description": "Commandes clients avec articles, paiement et statut de livraison",
+  "document_example": {
+    "_id": { "$oid": "64a1b2c3d4e5f6789abcdef2" },
+    "orderNumber": "ORD-2024-00001",
+    "userId": { "$oid": "64a1b2c3d4e5f6789abcdef0" },
+    "customer": {
+      "name": "Moussa Diallo",
+      "email": "moussa@example.com",
+      "phone": "+221771234567"
+    },
+    "items": [
+      {
+        "productId": { "$oid": "64a1b2c3d4e5f6789abcdef1" },
+        "name": "Smartphone Samsung Galaxy A54",
+        "quantity": 1,
+        "unitPrice": 250000,
+        "totalPrice": 250000
+      }
+    ],
+    "pricing": {
+      "subtotal": 250000,
+      "shipping": 5000,
+      "tax": 0,
+      "total": 255000,
+      "currency": "XOF"
+    },
+    "payment": {
+      "method": "Wave",
+      "status": "paid",
+      "transactionId": "WAV-TXN-789456"
+    },
+    "delivery": {
+      "status": "shipped",
+      "address": {
+        "street": "Rue 10, Sacré-Coeur",
+        "city": "Dakar",
+        "country": "SN"
+      },
+      "estimatedDate": { "$date": "2024-06-05T00:00:00Z" },
+      "trackingNumber": "DHL-123456789"
+    },
+    "statusHistory": [
+      { "status": "pending",    "timestamp": { "$date": "2024-06-01T10:00:00Z" } },
+      { "status": "confirmed",  "timestamp": { "$date": "2024-06-01T10:05:00Z" } },
+      { "status": "shipped",    "timestamp": { "$date": "2024-06-02T08:00:00Z" } }
+    ],
+    "createdAt": { "$date": "2024-06-01T10:00:00Z" }
+  },
+  "indexes": [
+    { "field": "userId", "type": "ascending", "reason": "Récupérer toutes les commandes d'un utilisateur" },
+    { "field": "orderNumber", "type": "unique", "reason": "Identifiant unique de commande" },
+    { "field": "delivery.status", "type": "ascending", "reason": "Filtrer par statut de livraison" },
+    { "field": "createdAt", "type": "descending", "reason": "Trier par date de commande" }
+  ],
+  "design_notes": "Les données client sont dénormalisées dans la commande pour éviter les jointures et garantir l'historique même si l'utilisateur modifie son profil. Débit d'écriture élevé supporté par les index ciblés."
+}

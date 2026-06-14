@@ -1,0 +1,41 @@
+{
+  "collection": "analytics_daily",
+  "description": "Collection dédiée aux agrégats journaliers pour les requêtes analytiques à grande échelle",
+  "sharding": {
+    "enabled": true,
+    "shardKey": "date",
+    "strategy": "ranged",
+    "reason": "Les requêtes analytiques portent souvent sur des plages de dates"
+  },
+  "document_example": {
+    "_id": { "$oid": "64a1b2c3d4e5f6789abcdef9" },
+    "date": "2024-06-01",
+    "summary": {
+      "totalOrders": 1250,
+      "totalRevenue": 312500000,
+      "totalUsers": 980,
+      "newUsers": 45,
+      "avgOrderValue": 250000
+    },
+    "topProducts": [
+      { "productId": { "$oid": "64a1b2c3d4e5f6789abcdef1" }, "name": "Samsung Galaxy A54", "sold": 120, "revenue": 30000000 },
+      { "productId": { "$oid": "64a1b2c3d4e5f6789abcdef3" }, "name": "iPhone 15", "sold": 85, "revenue": 42500000 }
+    ],
+    "topCategories": [
+      { "category": "Électronique", "orders": 450, "revenue": 180000000 },
+      { "category": "Mode", "orders": 380, "revenue": 57000000 }
+    ],
+    "salesByHour": {
+      "00": 25, "01": 10, "06": 45, "08": 120,
+      "12": 200, "18": 280, "20": 320, "23": 85
+    },
+    "salesByRegion": {
+      "Dakar": 650, "Abidjan": 280, "Paris": 180, "autres": 140
+    }
+  },
+  "indexes": [
+    { "field": "date", "type": "unique", "reason": "Un document par jour" },
+    { "field": "summary.totalRevenue", "type": "descending", "reason": "Jours les plus rentables" }
+  ],
+  "design_notes": "Collection séparée mise à jour toutes les heures via un job cron. Permet des requêtes analytiques en O(1) au lieu de parcourir toute la collection orders. Implémente le pattern CQRS (séparation lecture/écriture)."
+}

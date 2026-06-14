@@ -1,0 +1,75 @@
+{
+  "collection": "orders",
+  "description": "Schéma remanié avec sharding sur userId pour débit élevé",
+  "sharding": {
+    "enabled": true,
+    "shardKey": "userId",
+    "strategy": "hashed",
+    "reason": "Distribution des commandes par utilisateur sur plusieurs nœuds"
+  },
+  "replication": {
+    "replicaSet": true,
+    "nodes": 3,
+    "writeConcern": "majority",
+    "readPreference": "primary",
+    "reason": "Lecture depuis le primaire pour garantir la cohérence du statut de commande"
+  },
+  "document_example": {
+    "_id": { "$oid": "64a1b2c3d4e5f6789abcdef2" },
+    "orderNumber": "ORD-2024-00001",
+    "userId": { "$oid": "64a1b2c3d4e5f6789abcdef0" },
+    "customer": {
+      "name": "Moussa Diallo",
+      "email": "moussa@example.com",
+      "phone": "+221771234567"
+    },
+    "items": [
+      {
+        "productId": { "$oid": "64a1b2c3d4e5f6789abcdef1" },
+        "name": "Smartphone Samsung Galaxy A54",
+        "category": "Électronique",
+        "quantity": 1,
+        "unitPrice": 250000,
+        "totalPrice": 250000
+      }
+    ],
+    "pricing": {
+      "subtotal": 250000,
+      "shipping": 5000,
+      "total": 255000,
+      "currency": "XOF"
+    },
+    "payment": {
+      "method": "Wave",
+      "status": "paid",
+      "transactionId": "WAV-TXN-789456"
+    },
+    "delivery": {
+      "status": "shipped",
+      "address": { "street": "Rue 10, Sacré-Coeur", "city": "Dakar", "country": "SN" },
+      "estimatedDate": { "$date": "2024-06-05T00:00:00Z" },
+      "trackingNumber": "DHL-123456789"
+    },
+    "statusHistory": [
+      { "status": "pending",   "timestamp": { "$date": "2024-06-01T10:00:00Z" } },
+      { "status": "confirmed", "timestamp": { "$date": "2024-06-01T10:05:00Z" } },
+      { "status": "shipped",   "timestamp": { "$date": "2024-06-02T08:00:00Z" } }
+    ],
+    "analytics": {
+      "dayOfWeek": 6,
+      "month": 6,
+      "year": 2024,
+      "region": "Dakar"
+    },
+    "createdAt": { "$date": "2024-06-01T10:00:00Z" }
+  },
+  "indexes": [
+    { "field": "userId", "type": "ascending" },
+    { "field": "orderNumber", "type": "unique" },
+    { "field": "delivery.status", "type": "ascending" },
+    { "field": "analytics.month", "type": "ascending", "reason": "Requêtes analytiques par mois" },
+    { "field": "analytics.region", "type": "ascending", "reason": "Requêtes analytiques par région" },
+    { "field": "createdAt", "type": "descending" }
+  ],
+  "design_notes": "Ajout d'un sous-document analytics avec champs pré-calculés (dayOfWeek, month, region) pour accélérer les requêtes analytiques. Sharding sur userId pour distribuer le débit d'écriture."
+}

@@ -1,0 +1,54 @@
+{
+  "collection": "products",
+  "description": "Schéma remanié avec dénormalisation pour les requêtes analytiques",
+  "sharding": {
+    "enabled": true,
+    "shardKey": "category",
+    "strategy": "ranged",
+    "reason": "Les requêtes analytiques filtrent souvent par catégorie"
+  },
+  "replication": {
+    "replicaSet": true,
+    "nodes": 3,
+    "writeConcern": "majority",
+    "readPreference": "secondaryPreferred"
+  },
+  "document_example": {
+    "_id": { "$oid": "64a1b2c3d4e5f6789abcdef1" },
+    "name": "Smartphone Samsung Galaxy A54",
+    "description": "Écran 6.4 pouces, 128 Go, double SIM",
+    "category": "Électronique",
+    "subcategory": "Smartphones",
+    "brand": "Samsung",
+    "price": 250000,
+    "currency": "XOF",
+    "stock": 150,
+    "images": ["https://cdn.shop.com/products/galaxy-a54-1.jpg"],
+    "attributes": { "color": "Noir", "storage": "128Go", "ram": "6Go" },
+    "ratings": { "average": 4.5, "count": 128 },
+    "tags": ["samsung", "smartphone", "android"],
+    "analytics": {
+      "totalSold": 1250,
+      "totalRevenue": 312500000,
+      "viewCount": 45000,
+      "conversionRate": 0.028,
+      "salesByMonth": {
+        "2024-01": 120,
+        "2024-02": 135,
+        "2024-03": 98,
+        "2024-04": 150,
+        "2024-05": 200
+      }
+    },
+    "isActive": true,
+    "updatedAt": { "$date": "2024-06-01T00:00:00Z" }
+  },
+  "indexes": [
+    { "field": "name", "type": "text" },
+    { "field": "category", "type": "ascending" },
+    { "field": "price", "type": "ascending" },
+    { "field": "analytics.totalSold", "type": "descending", "reason": "Top produits les plus vendus" },
+    { "field": "analytics.totalRevenue", "type": "descending", "reason": "Top produits par chiffre d'affaires" }
+  ],
+  "design_notes": "Sous-document analytics pré-agrégé mis à jour à chaque vente. Évite les agrégations coûteuses à la volée. salesByMonth permet les tendances temporelles sans recalcul."
+}

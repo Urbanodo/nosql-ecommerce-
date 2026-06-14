@@ -1,0 +1,39 @@
+{
+  "collection": "products",
+  "description": "Catalogue de produits avec support de recherche en texte intégral",
+  "document_example": {
+    "_id": { "$oid": "64a1b2c3d4e5f6789abcdef1" },
+    "name": "Smartphone Samsung Galaxy A54",
+    "description": "Écran 6.4 pouces, 128 Go, double SIM",
+    "category": "Électronique",
+    "subcategory": "Smartphones",
+    "brand": "Samsung",
+    "price": 250000,
+    "currency": "XOF",
+    "stock": 150,
+    "images": [
+      "https://cdn.shop.com/products/galaxy-a54-1.jpg",
+      "https://cdn.shop.com/products/galaxy-a54-2.jpg"
+    ],
+    "attributes": {
+      "color": "Noir",
+      "storage": "128Go",
+      "ram": "6Go"
+    },
+    "ratings": {
+      "average": 4.5,
+      "count": 128
+    },
+    "tags": ["samsung", "smartphone", "android", "4G"],
+    "isActive": true,
+    "createdAt": { "$date": "2024-01-10T09:00:00Z" }
+  },
+  "indexes": [
+    { "field": "name", "type": "text", "reason": "Recherche en texte intégral sur le nom" },
+    { "field": "description", "type": "text", "reason": "Recherche en texte intégral sur la description" },
+    { "field": "category", "type": "ascending", "reason": "Filtrage par catégorie" },
+    { "field": "price", "type": "ascending", "reason": "Tri et filtrage par prix" },
+    { "field": "isActive", "type": "ascending", "reason": "Filtrer uniquement les produits actifs" }
+  ],
+  "design_notes": "Index texte composé sur name+description pour la recherche full-text. Les attributs variables sont stockés dans un sous-document flexible."
+}

@@ -1,0 +1,24 @@
+{
+  "collection": "users",
+  "description": "Stocke les informations des utilisateurs de la plateforme e-commerce",
+  "document_example": {
+    "_id": { "$oid": "64a1b2c3d4e5f6789abcdef0" },
+    "name": "Moussa Diallo",
+    "email": "moussa@example.com",
+    "passwordHash": "$2b$12$hashedpassword",
+    "phone": "+221771234567",
+    "address": {
+      "street": "Rue 10, Sacré-Coeur",
+      "city": "Dakar",
+      "country": "SN",
+      "zipCode": "10700"
+    },
+    "createdAt": { "$date": "2024-01-15T10:30:00Z" },
+    "updatedAt": { "$date": "2024-06-01T08:00:00Z" }
+  },
+  "indexes": [
+    { "field": "email", "type": "unique", "reason": "Identifiant unique de connexion" },
+    { "field": "phone", "type": "sparse", "reason": "Recherche par numéro de téléphone" }
+  ],
+  "design_notes": "Modèle document choisi pour la flexibilité de l'adresse. Un utilisateur peut avoir plusieurs adresses en étendant le tableau."
+}
